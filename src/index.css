@@ -1,0 +1,234 @@
+@import "tailwindcss";
+
+/*
+  Shared base: washi paper, sumi ink and Mincho type. Each city swaps only its accent, tint,
+  falling motif and traditional pattern (see [data-city] below). Contrast stays soft on the eyes.
+*/
+@theme {
+  --font-sans: "Host Grotesk Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mincho:
+    "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", "YuMincho", "Noto Serif JP",
+    "Noto Serif CJK JP", Georgia, serif;
+
+  --color-sumi: #2b2326;
+  --color-muted: #75686c;
+  /* Brand vermilion for the hanko logo; stays the same in every city. */
+  --color-shu: #c54b36;
+
+  --shadow-paper: 0 1px 2px rgb(43 35 38 / 0.04), 0 24px 48px -28px rgb(43 35 38 / 0.28);
+
+  --animate-rise: rise 1s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-window: window-open 1.4s cubic-bezier(0.65, 0, 0.35, 1) both;
+  --animate-shoji: shoji-slide 1.2s cubic-bezier(0.65, 0, 0.35, 1) both;
+  --animate-lift: lift-open 1.3s cubic-bezier(0.65, 0, 0.35, 1) both;
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(28px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* The round window (marumado) opens from its centre. */
+  @keyframes window-open {
+    from {
+      clip-path: circle(0% at 50% 50%);
+    }
+    to {
+      clip-path: circle(50% at 50% 50%);
+    }
+  }
+
+  /* Tokyo's window slides open sideways, like a shōji screen. */
+  @keyframes shoji-slide {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      clip-path: inset(0 0 0 0);
+    }
+  }
+
+  /* Osaka's arched window is revealed from the ground up. */
+  @keyframes lift-open {
+    from {
+      clip-path: inset(100% 0 0 0);
+    }
+    to {
+      clip-path: inset(0 0 0 0);
+    }
+  }
+
+  @keyframes drift-fall {
+    0% {
+      opacity: 0;
+      transform: translate3d(0, -10vh, 0) rotate(0deg);
+    }
+    10% {
+      opacity: 0.85;
+    }
+    50% {
+      transform: translate3d(var(--sway), 45vh, 0) rotate(160deg);
+    }
+    90% {
+      opacity: 0.7;
+    }
+    100% {
+      opacity: 0;
+      transform: translate3d(calc(var(--sway) * -0.4), 100vh, 0) rotate(320deg);
+    }
+  }
+}
+
+/* City tokens resolve at the element, so they follow whichever [data-city] wraps the page. */
+@theme inline {
+  --color-washi: var(--city-washi);
+  --color-washi-deep: var(--city-washi-deep);
+  --color-paper: var(--city-paper);
+  --color-line: var(--city-line);
+  --color-accent: var(--city-accent);
+  --color-tint: var(--city-tint);
+  --color-motif: var(--city-motif);
+  --radius-card: var(--city-radius);
+  --radius-stamp: var(--city-stamp-radius);
+  --radius-button: var(--city-button-radius);
+}
+
+/* Kyoto: classical. Warm washi, torii vermilion, sakura, Mincho headings, soft corners. */
+:root,
+[data-city="kyoto"] {
+  --city-washi: #f8f3ee;
+  --city-washi-deep: #efe4dc;
+  --city-paper: #fffcf9;
+  --city-line: #e5d6d2;
+  --city-accent: #c54b36;
+  --city-tint: #faebee;
+  --city-motif: #e3a3b2;
+  --city-display-font: var(--font-mincho);
+  --city-display-weight: 500;
+  --city-display-tracking: -0.01em;
+  --city-display-leading: 1.12;
+  --city-radius: 1rem;
+  --city-stamp-radius: 9999px;
+  --city-button-radius: 9999px;
+}
+
+/* Tokyo: modern. Cool paper, Edo-murasaki and ginkgo gold, tight grotesk headings, crisp corners. */
+[data-city="tokyo"] {
+  --city-washi: #f3f2f6;
+  --city-washi-deep: #e5e2ec;
+  --city-paper: #fcfcfe;
+  --city-line: #dcd8e4;
+  --city-accent: #6a4c93;
+  --city-tint: #ece8f4;
+  --city-motif: #d4a73c;
+  --city-display-font: var(--font-sans);
+  --city-display-weight: 600;
+  --city-display-tracking: -0.035em;
+  --city-display-leading: 1.02;
+  --city-radius: 3px;
+  --city-stamp-radius: 3px;
+  --city-button-radius: 3px;
+}
+
+/* Osaka: hearty. Celadon paper, castle verdigris and ume pink, bold Mincho, generous curves. */
+[data-city="osaka"] {
+  --city-washi: #f2f4ee;
+  --city-washi-deep: #e1e7dc;
+  --city-paper: #fdfdf9;
+  --city-line: #d7ddd0;
+  --city-accent: #2f6e62;
+  --city-tint: #e5efe9;
+  --city-motif: #d48aa0;
+  --city-display-font: var(--font-mincho);
+  --city-display-weight: 700;
+  --city-display-tracking: -0.02em;
+  --city-display-leading: 1.08;
+  --city-radius: 1.75rem;
+  --city-stamp-radius: 32%;
+  --city-button-radius: 9999px;
+}
+
+/* Headings follow the city's display type. Kanji always stay in Mincho via font-mincho. */
+@utility font-display {
+  font-family: var(--city-display-font);
+  font-weight: var(--city-display-weight);
+  letter-spacing: var(--city-display-tracking);
+}
+
+/* Underline that draws in from the left on hover. */
+@utility link-draw {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  background-size: 0% 1px;
+  transition: background-size 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  &:hover {
+    background-size: 100% 1px;
+  }
+}
+
+/* One traditional pattern per city: seigaiha waves, ichimatsu checks, shippō circles. */
+@utility city-pattern {
+  [data-city="kyoto"] & {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='24' viewBox='0 0 48 24'%3E%3Cg fill='none' stroke='%23e3a3b2' stroke-width='1.2'%3E%3Cpath d='M0 24a24 24 0 0 1 48 0M6 24a18 18 0 0 1 36 0M12 24a12 12 0 0 1 24 0M18 24a6 6 0 0 1 12 0'/%3E%3Cpath d='M-24 12a24 24 0 0 1 48 0M-18 12a18 18 0 0 1 36 0M-12 12a12 12 0 0 1 24 0M-6 12a6 6 0 0 1 12 0M24 12a24 24 0 0 1 48 0M30 12a18 18 0 0 1 36 0M36 12a12 12 0 0 1 24 0M42 12a6 6 0 0 1 12 0'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: 48px 24px;
+  }
+
+  [data-city="tokyo"] & {
+    background-image: conic-gradient(
+      color-mix(in srgb, var(--city-accent) 14%, transparent) 25%,
+      transparent 0 50%,
+      color-mix(in srgb, var(--city-accent) 14%, transparent) 0 75%,
+      transparent 0
+    );
+    background-size: 28px 28px;
+  }
+
+  [data-city="osaka"] & {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cg fill='none' stroke='%2393b8ac' stroke-width='1.2'%3E%3Ccircle cx='0' cy='0' r='20'/%3E%3Ccircle cx='40' cy='0' r='20'/%3E%3Ccircle cx='0' cy='40' r='20'/%3E%3Ccircle cx='40' cy='40' r='20'/%3E%3Ccircle cx='20' cy='20' r='20'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: 40px 40px;
+  }
+}
+
+@layer base {
+  html {
+    scroll-padding-top: 5rem;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    @apply bg-washi font-sans text-sumi;
+  }
+
+  ::selection {
+    @apply bg-tint text-sumi;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+    border-radius: 0.5rem;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+}
